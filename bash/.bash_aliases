@@ -131,8 +131,34 @@ function sdec() { openssl enc -aes-256-cbc -d -salt -pbkdf2 -binary -in "$1" -ou
 function mount-luks() { sudo cryptsetup luksOpen /dev/$1 $2 && sudo mount /dev/mapper/$2 /media/$USER/$2 && echo '/dev/$1 has been mounted on /media/$USER/$2' ; }
 ###	Mount & unlock LUKS partition named $2 located on /dev/$1 to /media/$USER/$2
 ####	This is vital for encrypted drives on servers that won't be automounted for security reasons!
+####	For permanent use, setup manual scripts / per-device functions that use /dev/disk/by-uuid/ instead to enshure uniqueness of the media, as disks may get different /dev/ designators depending on when they get initialized or where they get plugged in!
 
-
+##	Tor Keypair Generation
+###	Used for Authorized-Only Setups demanding .auth & .auth_private files
+####	See:	https://community.torproject.org/onion-services/advanced/client-auth/ for details!
+####	Requires OpenSSL & basez to be installed!
+#####	As Administrator of a Service, you may want to do these steps yourself on a seperate, "semi-airgapped" (unidirectional-only) machine and only provide the user with the client.auth_private file & client.sec.key content as a matter of principle.
+function torauthkeysgen() { x25519keygen && torseckeyextract && torpubkeyextract && torauthfilegen && torauthprivatefilegen; }
+####	This is the main function to automate this multi-step process. The sub-steps are listed below:
+alias x25519keygen='openssl genpkey -algorithm x25519 -out ./x25519.sec.pem'
+####	Generate a X25519 Key and save it to disk.
+#####	Keep this one secure!
+function torseckeyextract() { cat ./x25519.sec.pem | grep -v " PRIVATE KEY" | base64pem -d | tail --bytes=32 | base32 | sed 's/=//g' > ./client.sec.key ; }
+####	Converting the private key to the format that Tor Expects and extracting it into a seperate client.sec.key - file.
+#####	Keep this one secure!
+function torpubkeyextract() {  ; openssl pkey -in ./x25519.sec.pem -pubout | grep -v " PUBLIC KEY" | base64pem -d | tail --bytes=32 | base32 | sed 's/=//g' > ./client.pub.key ; }
+####	Extracting and Converting the public key to the format that Tor Expects and extracting it into a seperate client.pub.key - file.
+#####	You need to share the contents of the the client.pub.key - file to the administrator of said service.
+function torauthfilegen() { printf 'descriptor:x25519:' >> ./client.auth && cat ./client.pub.key >> ./client.auth ; }
+####	Converting the client.pub.key into a .auth - file to allow the user accessing.
+#####	Some Administrators may only want this (and in fact, only need this) on their end to add a user to the authorized ones.
+#####	Tor expects one file with a single line *for each user seperately* inside the <HiddenServiceDir>/authorized_clients/ folder!
+function torauthprivatefilegen() { printf 'onionservice:descriptor:x25519:' >> ./client.auth_private && cat ./client.sec.key >> ./client.auth_private
+ ; }
+####	You need to adjust the `onionservice` in the client.auth_private - file and replace it with the 56-digit OnionV3 address.
+####	Tor expects one file with a single line *for each user and/or Onion Service seperately* inside the <ClientOnionAuthDir>/ folder!
+####	Users of Tor Browser just copy the contents of client.sec.key into the the corresponding field when connecting to the Onion Service for the first time.
+#####	Keep this one secure!
 ###	---
 
 
