@@ -122,9 +122,9 @@ function sencrypt() { openssl enc -aes-256-cbc -salt -pbkdf2 -binary -in "$1" -o
 ####	Encrypts file $1 with password $2 and saves it as $1.enc
 function senc() { openssl enc -aes-256-cbc -salt -pbkdf2 -binary -in "$1" -out "$1".enc }
 ####	Interactive version asking for a password
-function sdecrypt() { openssl enc -aes-256-cbc -d -salt -pbkdf2 -binary -in "$1" -out "$1".dec -pass pass:"$2" }
+function sdecrypt() { openssl enc -aes-256-cbc -d -salt -pbkdf2 -binary -in "$1" -out "$1".dec -pass pass:"$2" ; }
 ####	Decrypts file $1 with password $2 and saves it as $1.dec
-function sdec() { openssl enc -aes-256-cbc -d -salt -pbkdf2 -binary -in "$1" -out "$1".dec }
+function sdec() { openssl enc -aes-256-cbc -d -salt -pbkdf2 -binary -in "$1" -out "$1".dec ; }
 ####	Interactive version asking for a password
 
 ##	LUKS Mounting
@@ -153,8 +153,7 @@ function torauthfilegen() { printf 'descriptor:x25519:' >> ./client.auth && cat 
 ####	Converting the client.pub.key into a .auth - file to allow the user accessing.
 #####	Some Administrators may only want this (and in fact, only need this) on their end to add a user to the authorized ones.
 #####	Tor expects one file with a single line *for each user seperately* inside the <HiddenServiceDir>/authorized_clients/ folder!
-function torauthprivatefilegen() { printf 'onionservice:descriptor:x25519:' >> ./client.auth_private && cat ./client.sec.key >> ./client.auth_private
- ; }
+function torauthprivatefilegen() { printf 'onionservice:descriptor:x25519:' >> ./client.auth_private && cat ./client.sec.key >> ./client.auth_private ; }
 ####	You need to adjust the `onionservice` in the client.auth_private - file and replace it with the 56-digit OnionV3 address.
 ####	Tor expects one file with a single line *for each user and/or Onion Service seperately* inside the <ClientOnionAuthDir>/ folder!
 ####	Users of Tor Browser just copy the contents of client.sec.key into the the corresponding field when connecting to the Onion Service for the first time.
