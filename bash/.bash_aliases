@@ -162,13 +162,20 @@ function torauthprivatefilegen() { printf 'onionservice:descriptor:x25519:' >> .
 
 
 ##	Upload files and send notifications
-function upload() { curl -T $1 https://oshi.at ; }
-###	Uploads file $1 to oshi.at
+UPLOAD_SRV="no valid upload server specified!"
+alias show_uploadsrv='echo "$UPLOAD_SRV"'
+function upload() { curl -T $1 $UPLOAD_SRV ; }
+###	Uploads file $1 to $UPLOAD_SRV (i.e. https://oshi.at)
 ###	See:	https://oshi.at/cmd
-function notify() { curl -d "$1" ntfy.sh/$2 ; }
-###	Sends message ""$1" to ntfy.sh/$2
-###	See:	https://docs.ntfy.sh/publish
-
+####	You may also want to consider wsend ( https://wsend.net/ )
+#####	Their client is GPLv3 licensed: https://github.com/abemassry/wsend
+NTFY_SRV="ntfy.sh"
+alias show_notfysrv='echo "$NTFY_SRV'
+function notify() { curl -d "$1" $NTFY_SRV/$2 ; }
+###	Sends message ""$1" to $NTFY_SRV/$2 (i.e. ntfy.sh)
+###	See:	https://docs.ntfy.sh/publish for details
+####	Since you can self-host ntfy, you may want to consider setting up your own server.
+#####	See: https://github.com/binwiederhier/ntfy & https://docs.ntfy.sh/install/ for details.
 
 ###	---
 
