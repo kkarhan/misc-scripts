@@ -10,8 +10,11 @@ alias dir='ls -ahl'
 ###	faster to type, DOS-alike commands
 function ding() { echo -ne '\007'; }
 ###	Create a Beep [will only make a system beep if output is redirected to a local or unused console]
+####	This is an option to locate a device with a beeper or speaker or indicate said device completed an operation (i.e. bootup or login).
+####	It's used by some OSes/distributions like pfSense: https://docs.netgate.com/pfsense/en/latest/hardware/disable-sounds.html
 alias unixtime='date +%s'
-###	Output Unixtime
+###		Output Unixtime
+####	Useable as a relatively stupid versioning / timestamping method, provided one doesn't need precision smaller than 2 seconds, as it's timer'd in seconds.
 
 
 ###	---
@@ -51,7 +54,9 @@ alias rotp='< /dev/urandom tr -dc A-Z-a-z-0-9 | head -c${1:-8};echo;'
 alias rtan='< /dev/urandom tr -dc 0-9 | head -c${1:-8};echo;'
 ###	Random 4 digit PIN
 alias rpin='< /dev/urandom tr -dc 0-9 | head -c${1:-4};echo;'
-###	see:	https://www.howtogeek.com/howto/30184/10-ways-to-generate-a-random-password-from-the-command-line/
+###		see:	https://www.howtogeek.com/howto/30184/10-ways-to-generate-a-random-password-from-the-command-line/
+####	/dev/urandom, unlike /dev/random is NOT blocking when entropy is low, but since these aliases are being used manually the consumed entropy is low.
+#####	If you need higher amounts, please use a hardware RNG or at least /dev/random as well as a reasonable query speed.
 
 ###	Alternative Method
 ###	See:	https://osxdaily.com/2011/05/10/generate-random-passwords-command-line/ for details
@@ -67,6 +72,8 @@ function rpaw() { < /dev/urandom tr -dc _A-Z-a-z-0-9 | head -c "$1"; echo; }
 function rpas() { < /dev/urandom tr -dc '0123456789AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz@!?~+#-_' | head -c "$1"; echo; }
 function rnum() { < /dev/urandom tr -dc 0-9 | head -c "$1"; echo; }
 function spas() { openssl rand -base64 "$1" | head -c "$1"; echo; }
+####	Lenght = $1 (intreger number)
+#####	In theory it can do way more than 128 digits, but for practical reasons one will likely use way shorter ones.
 
 ###	Bad Speudorandom Generators
 alias pr128='unixtime | sha512sum | head -c 128; echo;'
@@ -75,10 +82,11 @@ alias pr40='unixtime | sha1sum | head -c 40; echo;'
 alias pr32='unixtime | md5sum | head -c 32; echo;'
 ####	Using unixtime instead of date for transparency.
 
+
 ###	---
 
 
-##	Checksumming
+##	Checksumming Files
 function md5() { md5sum "$1" | head -c 32; echo; }
 ###	MD-5 Checksum
 function sha1() { sha1sum "$1" | head -c 40; echo; }
@@ -118,9 +126,9 @@ function keygen() { enc key generate -b 8192 -c "$1" -e "$2" -n "$3" --ttl "128y
 ##	OpenSSL - based alternative functions
 ###	These use passwords for AES-256 - CBC encryption.
 ####	See:	https://linuxconfig.org/using-openssl-to-encrypt-messages-and-files-on-linux for details
-function sencrypt() { openssl enc -aes-256-cbc -salt -pbkdf2 -binary -in "$1" -out "$1".enc -pass pass:"$2" }
+function sencrypt() { openssl enc -aes-256-cbc -salt -pbkdf2 -binary -in "$1" -out "$1".enc -pass pass:"$2" ; }
 ####	Encrypts file $1 with password $2 and saves it as $1.enc
-function senc() { openssl enc -aes-256-cbc -salt -pbkdf2 -binary -in "$1" -out "$1".enc }
+function senc() { openssl enc -aes-256-cbc -salt -pbkdf2 -binary -in "$1" -out "$1".enc ; }
 ####	Interactive version asking for a password
 function sdecrypt() { openssl enc -aes-256-cbc -d -salt -pbkdf2 -binary -in "$1" -out "$1".dec -pass pass:"$2" ; }
 ####	Decrypts file $1 with password $2 and saves it as $1.dec
@@ -138,7 +146,7 @@ function mount-luks() { sudo cryptsetup luksOpen /dev/$1 $2 && sudo mount /dev/m
 ####	See:	https://community.torproject.org/onion-services/advanced/client-auth/ for details!
 ####	Requires OpenSSL & basez to be installed!
 #####	As Administrator of a Service, you may want to do these steps yourself on a seperate, "semi-airgapped" (unidirectional-only) machine and only provide the user with the client.auth_private file & client.sec.key content as a matter of principle.
-function torauthkeysgen() { x25519keygen && torseckeyextract && torpubkeyextract && torauthfilegen && torauthprivatefilegen; }
+function torauthkeysgen() { x25519keygen && torseckeyextract && torpubkeyextract && torauthfilegen && torauthprivatefilegen ; }
 ####	This is the main function to automate this multi-step process. The sub-steps are listed below:
 alias x25519keygen='openssl genpkey -algorithm x25519 -out ./x25519.sec.pem'
 ####	Generate a X25519 Key and save it to disk.
@@ -158,6 +166,8 @@ function torauthprivatefilegen() { printf 'onionservice:descriptor:x25519:' >> .
 ####	Tor expects one file with a single line *for each user and/or Onion Service seperately* inside the <ClientOnionAuthDir>/ folder!
 ####	Users of Tor Browser just copy the contents of client.sec.key into the the corresponding field when connecting to the Onion Service for the first time.
 #####	Keep this one secure!
+
+
 ###	---
 
 
@@ -176,6 +186,7 @@ function notify() { curl -d "$1" $NTFY_SRV/$2 ; }
 ###	See:	https://docs.ntfy.sh/publish for details
 ####	Since you can self-host ntfy, you may want to consider setting up your own server.
 #####	See: https://github.com/binwiederhier/ntfy & https://docs.ntfy.sh/install/ for details.
+
 
 ###	---
 
@@ -196,7 +207,9 @@ function vdl() { yt-dlp "$@"; }
 alias aliasupdate='./aliasupdate.sh'
 ###	update aliases
 
+
 ###	---
+
 
 #   Connectivity Diagnostics
 function isup() { ping -a -b -c 1 -D "$@"; }
@@ -317,3 +330,7 @@ function vtreport() { VT_ID $1 > $id; curl --request GET --url https://www.virus
 ###	Get a file Report based off it'checksum.
 ####	This will take any report available.
 ####	See:	https://docs.virustotal.com/reference/file-info	for details.
+
+
+###	---
+
