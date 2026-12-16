@@ -148,13 +148,13 @@ function mount-luks() { sudo cryptsetup luksOpen /dev/$1 $2 && sudo mount /dev/m
 #####	As Administrator of a Service, you may want to do these steps yourself on a seperate, "semi-airgapped" (unidirectional-only) machine and only provide the user with the client.auth_private file & client.sec.key content as a matter of principle.
 function torauthkeysgen() { x25519keygen && torseckeyextract && torpubkeyextract && torauthfilegen && torauthprivatefilegen ; }
 ####	This is the main function to automate this multi-step process. The sub-steps are listed below:
-alias x25519keygen='openssl genpkey -algorithm x25519 -out ./x25519.sec.pem'
+function x25519keygen() { openssl genpkey -algorithm x25519 -out ./x25519.sec.pem ; }
 ####	Generate a X25519 Key and save it to disk.
 #####	Keep this one secure!
 function torseckeyextract() { cat ./x25519.sec.pem | grep -v " PRIVATE KEY" | base64pem -d | tail --bytes=32 | base32 | sed 's/=//g' > ./client.sec.key ; }
 ####	Converting the private key to the format that Tor Expects and extracting it into a seperate client.sec.key - file.
 #####	Keep this one secure!
-function torpubkeyextract() {  ; openssl pkey -in ./x25519.sec.pem -pubout | grep -v " PUBLIC KEY" | base64pem -d | tail --bytes=32 | base32 | sed 's/=//g' > ./client.pub.key ; }
+function torpubkeyextract() { openssl pkey -in ./x25519.sec.pem -pubout | grep -v " PUBLIC KEY" | base64pem -d | tail --bytes=32 | base32 | sed 's/=//g' > ./client.pub.key ; }
 ####	Extracting and Converting the public key to the format that Tor Expects and extracting it into a seperate client.pub.key - file.
 #####	You need to share the contents of the the client.pub.key - file to the administrator of said service.
 function torauthfilegen() { printf 'descriptor:x25519:' >> ./client.auth && cat ./client.pub.key >> ./client.auth ; }
